@@ -3,8 +3,14 @@ import { commands } from "@/commands";
 import { loadData } from "@/defaults";
 import { registerCommands } from "@/register";
 
+// Health check for hosts that expect an open port (replaces the WEBrick thread)
+Bun.serve({
+	port: Number(process.env.PORT || 4000),
+	fetch: () => new Response("ok"),
+});
+
 await loadData();
-await registerCommands().catch((err) => console.error("Command registration failed:", err));
+registerCommands().catch((err) => console.error("Command registration failed:", err));
 
 const byName = new Map(commands.map((c) => [c.data.name, c]));
 const client = new Client({ intents: [GatewayIntentBits.Guilds] });
@@ -33,12 +39,6 @@ client.on(Events.InteractionCreate, async (interaction) => {
 			await send.catch(console.error); // the interaction may have expired
 		}
 	}
-});
-
-// Health check for hosts that expect an open port (replaces the WEBrick thread)
-Bun.serve({
-	port: Number(process.env.PORT || 4000),
-	fetch: () => new Response("ok"),
 });
 
 await client.login(process.env.DISCORD_TOKEN);
