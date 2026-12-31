@@ -37,7 +37,7 @@ client.on(Events.InteractionCreate, async (interaction) => {
 
 // Health check for hosts that expect an open port (replaces the WEBrick thread)
 Bun.serve({
-	port: Number(process.env.PORT ?? 10000),
+	port: Number(process.env.PORT || 4000),
 	fetch: () => new Response("ok"),
 });
 
